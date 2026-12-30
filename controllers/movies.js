@@ -16,6 +16,6 @@ exports.createMovie = (req, res) => {
 		keywords: req.body.keywords
 	})
 	movie.save()
-		.then(() => res.status(201).json(newMovie))
+		.then(() => res.status(201).json(movie))
 		.catch((err) => res.status(400).json({ error: err }))
 }
