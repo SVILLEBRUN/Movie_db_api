@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const Movies = require('../models/movies')
 const movieController = require('../controllers/movies')
+const { authMiddleware, requireAdmin } = require('../middlewares/auth')
 
 // TODO: Put this in a controller
 // Getting all movies
@@ -23,7 +24,7 @@ router.get('/:id', (req, res) => {
 
 // TODO: Put this in a controller
 // Creating one movie
-router.post('/', movieController.createMovie)
+router.post('/', authMiddleware, requireAdmin, movieController.createMovie)
 
 // TODO: Put this in a controller
 // Updating one movie

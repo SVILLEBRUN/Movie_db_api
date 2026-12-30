@@ -3,6 +3,10 @@ const router = express.Router()
 const Movies = require('../models/movies')
 // const movieController = require('../controllers/movies')
 const logger = require('../utils/logger')
+const { authMiddleware, requireAdmin } = require('../middlewares/auth')
+
+// These routes rewrite the whole database
+router.use(authMiddleware, requireAdmin)
 
 
 // Ajout des films dans la base de donnée
