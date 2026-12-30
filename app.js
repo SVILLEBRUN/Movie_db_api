@@ -3,6 +3,9 @@ const cookieParser = require('cookie-parser')
 const cors = require('cors');
 
 const app = express()
+// The API runs behind nginx and cloudflared, both on a private network: req.ip is then
+// the address added by Cloudflare, not one that the visitor put in X-Forwarded-For.
+app.set('trust proxy', 'loopback, linklocal, uniquelocal')
 app.use(express.json())
 app.use(cookieParser())
 
