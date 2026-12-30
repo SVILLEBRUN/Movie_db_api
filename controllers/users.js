@@ -1,7 +1,6 @@
 const Users = require('../models/users')
 const bcrypt = require('bcryptjs')
 const authUtils = require('../utils/auth')
-const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 
 
@@ -152,7 +151,7 @@ exports.checkAuth = async (req, res) => {
     const token = req.cookies.movie_db_nuxt_token;
     if(!token) return res.status(401).json({ message: 'Unauthorized' });
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = authUtils.verifyToken(token);
         return res.status(200).json({ message: 'User is authenticated', user: decoded });
     } catch (err) {
         return res.status(401).json({ message: 'Unauthorized' });

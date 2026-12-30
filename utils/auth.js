@@ -1,5 +1,7 @@
 const jwt = require('jsonwebtoken');
 
+const SESSION_SECONDS = 60 * 60; // 1 hour
+
 const setCookie = (res, user) => {
     if(!user || !user.email || !user._id) return res.status(401).json({ message: 'Invalid user data, please try to login again' });
     
@@ -11,13 +13,13 @@ const setCookie = (res, user) => {
         avatar: user.avatar || null, 
         authMethod: user.authMethod 
     };
-    const token = jwt.sign(token_payload, process.env.JWT_SECRET);
+    const token = jwt.sign(token_payload, process.env.JWT_SECRET, { expiresIn: SESSION_SECONDS });
 
     return res.cookie('movie_db_nuxt_token', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 1000 * 60 * 60 // 1 hour
+        maxAge: 1000 * SESSION_SECONDS
     });
 }
 
@@ -29,9 +31,11 @@ const removeCookie = (res) => {
     });
 }
 
-            
+// maxAge also refuses the older tokens, which were issued without an expiry date
+const verifyToken = (token) => jwt.verify(token, process.env.JWT_SECRET, { maxAge: SESSION_SECONDS });
 
 module.exports = {
     setCookie,
+    verifyToken,
     removeCookie
 }

@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+const { verifyToken } = require('../utils/auth');
 const Users = require('../models/users');
 
 const authMiddleware = (req, res, next) => {
@@ -6,7 +6,7 @@ const authMiddleware = (req, res, next) => {
     if(!token) return res.status(401).json({ message: 'Unauthorized' });
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = verifyToken(token);
         req.user = decoded;
         next();
     } catch (err) {
