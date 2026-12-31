@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "test": "node --test 'test/*.test.js'"
+    "test": "node --test 'test/*.test.js'",
+    "test:image": "docker build . --target production-stage --tag movie-db-api:test && node --test 'test/image/*.test.js'"
   },
   "author": "",
   "license": "ISC",
