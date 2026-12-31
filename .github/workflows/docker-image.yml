@@ -3,17 +3,37 @@ name: Build Docker Image
 on:
   push:
     branches: [ "master" ]
+  workflow_dispatch:
+  # The builder keeps its cache, system packages included: without this monthly build, they would never be updated.
+  # GitHub pauses the schedule of a public repository after 60 days without a commit.
+  schedule:
+    - cron: '17 7 1 * *'
 
 jobs:
   build:
     runs-on: self-hosted
+    env:
+      MONTHLY_FLAGS: ${{ github.event_name == 'schedule' && '--no-cache' || '' }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        name: Set up Docker Buildx
+      # One builder for all the apps, never removed: a new one would download and extract every image again,
+      # which takes most of the build time on the SD card. The config is only read when the builder is created:
+      # to change it, run `docker buildx rm raspberrypi` on the Raspberry Pi first.
+      - name: Set up Docker Buildx
         id: buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          name: raspberrypi
+          use: false
+          cleanup: false
+          buildkitd-config-inline: |
+            [worker.oci]
+              gc = true
+              reservedSpace = "10GB"
+              maxUsedSpace = "30GB"
+              minFreeSpace = "20GB"
 
       - name: login to docker hub
         id: docker-hub
@@ -23,4 +43,4 @@ jobs:
         run: echo $password | docker login -u $username --password-stdin
 
       - name: Build and push movie-db-core-api image
-        run: docker buildx build . --builder ${{ steps.buildx.outputs.name }} --platform linux/arm64 --file ./Dockerfile --target production-stage --tag sebvillebrun/movie-db-app:latest_core-api --push
+        run: docker buildx build . --builder ${{ steps.buildx.outputs.name }} --platform linux/arm64 --file ./Dockerfile --target production-stage --pull $MONTHLY_FLAGS --tag sebvillebrun/movie-db-app:latest_core-api --push
