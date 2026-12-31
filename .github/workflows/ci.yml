@@ -36,5 +36,5 @@ jobs:
       - name: Run tests
         run: pnpm test
 
-      - name: Build application image
-        run: docker build . --file ./Dockerfile --target production-stage --tag app:ci
+      - name: Build the production image and check that it answers
+        run: pnpm test:image
