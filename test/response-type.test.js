@@ -19,3 +19,9 @@ test('the browser may not run or load anything from an answer', async () => {
 	assert.equal(res.status, 200)
 	assert.equal(res.headers.get('content-security-policy'), "default-src 'none'; frame-ancestors 'none'")
 })
+
+test('the browser may not guess the type of an answer, nor learn what runs the server', async () => {
+	const res = await api.request('GET', '/movies')
+	assert.equal(res.headers.get('x-content-type-options'), 'nosniff')
+	assert.equal(res.headers.get('x-powered-by'), null)
+})
