@@ -19,7 +19,7 @@ router.get('/', async (req, res) => {
 // TODO: Put this in a controller
 // Getting one movie
 router.get('/:id', (req, res) => {
-    return res.send(req.params.id)
+    return res.json(req.params.id)
 })
 
 // TODO: Put this in a controller

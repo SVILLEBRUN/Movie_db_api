@@ -7,9 +7,10 @@ const app = express()
 // the address added by Cloudflare, not one that the visitor put in X-Forwarded-For.
 app.set('trust proxy', 'loopback, linklocal, uniquelocal')
 app.disable('x-powered-by')
-// The API only answers JSON: the browser must not guess another type
+// The API only answers JSON: the browser must not guess another type, nor run or load anything from an answer
 app.use((req, res, next) => {
 	res.set('X-Content-Type-Options', 'nosniff')
+	res.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
 	next()
 })
 app.use(express.json())
