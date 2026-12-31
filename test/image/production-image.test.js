@@ -1,6 +1,6 @@
 const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
-const { execFileSync } = require('node:child_process')
+const { execFileSync, spawnSync } = require('node:child_process')
 
 // Starts the production image next to a temporary MongoDB. `pnpm test:image` builds the image first.
 const IMAGE = 'movie-db-api:test'
@@ -19,7 +19,8 @@ const request = (method, path, body) => fetch(baseUrl + path, {
 before(async () => {
 	docker('network', 'create', API)
 	docker('run', '--rm', '--detach', '--name', MONGO, '--network', API, '--tmpfs', '/data/db', 'mongo:8')
-	docker('run', '--rm', '--detach', '--name', API, '--network', API, '--publish', '127.0.0.1::3000',
+	// Without --rm, so that the logs remain if the server stops at once
+	docker('run', '--detach', '--name', API, '--network', API, '--publish', '127.0.0.1::3000',
 		'--env', `DATABASE_URL=mongodb://${MONGO}:27017/movies_test`,
 		'--env', 'JWT_SECRET=test-secret',
 		IMAGE)
@@ -27,7 +28,11 @@ before(async () => {
 
 	const deadline = Date.now() + 60_000
 	while (!await request('GET', '/movies').then((res) => res.ok, () => false)) {
-		if (Date.now() > deadline) throw new Error(`The image does not answer:\n${docker('logs', API)}`)
+		const running = docker('inspect', '--format', '{{.State.Running}}', API) === 'true'
+		if (!running || Date.now() > deadline) {
+			const { stdout, stderr } = spawnSync('docker', ['logs', API], { encoding: 'utf8' })
+			throw new Error(`The image does not answer:\n${stdout}${stderr}`)
+		}
 		await new Promise((resolve) => setTimeout(resolve, 500))
 	}
 })
