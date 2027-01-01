@@ -75,3 +75,15 @@ test('an error does not show the files of the server', async () => {
 test('the server does not run as root', () => {
 	assert.notEqual(docker('exec', API, 'id', '-u'), '0')
 })
+
+// The image is public, and the tests describe the known failures
+test('the image holds neither the tests nor the tools of the developer', () => {
+	const files = docker('exec', API, 'ls', '-A', '/app').split('\n')
+	assert.ok(files.includes('server.js'))
+	const unwanted = ['test', 'CLAUDE.md', 'Dockerfile', '.dockerignore', '.git', '.github', '.env']
+	assert.deepEqual(files.filter((file) => unwanted.includes(file) || file.startsWith('CLAUDE-SECURITY')), [])
+
+	const packages = docker('exec', API, 'ls', '/app/node_modules').split('\n')
+	assert.ok(packages.includes('express'))
+	assert.deepEqual(packages.filter((name) => /^(mongodb-memory-server|nodemon)/.test(name)), [])
+})

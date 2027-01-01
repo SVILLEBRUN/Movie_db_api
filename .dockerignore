@@ -8,3 +8,11 @@ node_modules
 docker-compose*.yml
 LICENSE
 router.rest
+
+# The image is public: the tests, CLAUDE.md and the security reports describe the known failures
+test
+CLAUDE.md
+CLAUDE-SECURITY-*
+.github
+Dockerfile
+.dockerignore
